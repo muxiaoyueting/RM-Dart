@@ -1,0 +1,96 @@
+  /*
+   *__/\\\_______/\\\__/\\\\____________/\\\\__/\\\________/\\\______________/\\\\\\\\\____________/\\\\\\\\\_____/\\\\\\\\\\\___
+   * _\///\\\___/\\\/__\/\\\\\\________/\\\\\\_\/\\\_______\/\\\____________/\\\///////\\\_______/\\\////////____/\\\/////////\\\_
+   *  ___\///\\\\\\/____\/\\\//\\\____/\\\//\\\_\/\\\_______\/\\\___________\/\\\_____\/\\\_____/\\\/____________\//\\\______\///__
+   *   _____\//\\\\______\/\\\\///\\\/\\\/_\/\\\_\/\\\_______\/\\\___________\/\\\\\\\\\\\/_____/\\\_______________\////\\\_________
+   *    ______\/\\\\______\/\\\__\///\\\/___\/\\\_\/\\\_______\/\\\___________\/\\\//////\\\____\/\\\__________________\////\\\______
+   *     ______/\\\\\\_____\/\\\____\///_____\/\\\_\/\\\_______\/\\\___________\/\\\____\//\\\___\//\\\____________________\////\\\___
+   *      ____/\\\////\\\___\/\\\_____________\/\\\_\//\\\______/\\\____________\/\\\_____\//\\\___\///\\\___________/\\\______\//\\\__
+   *       __/\\\/___\///\\\_\/\\\_____________\/\\\__\///\\\\\\\\\/_____________\/\\\______\//\\\____\////\\\\\\\\\_\///\\\\\\\\\\\/___
+   *        _\///_______\///__\///_____________\///_____\/////////_______________\///________\///________\/////////____\///////////_____
+  */
+
+#include <stm32f4xx_hal.h>
+#include <../CMSIS_RTOS/cmsis_os.h>
+#include "can.h"
+#include "usart.h"
+#include "taskslist.h"
+#include "tim.h"
+#include "sysclk.h"
+#include "delay.h"
+#include "imu.h"
+#include "motor.h"
+#include "RC.h"
+#include "control.h"
+#include "judgement.h"
+#include "led.h"
+#include "HTmotor.h"
+#include "Power_read.h"
+#include "framework_diag.h"
+#include "dart_servo.h"
+
+Motor can1_motor[CAN1_MOTOR_NUM] = {
+	Motor(M3508,POS,shooter, ID1, PID(1.8f, 0.f, 0.f,0.f),PID(0.042f, 0.f, 0.f,0.f)),
+	Motor(M3508,POS,shooter, ID2, PID(1.8f, 0.f, 0.f,0.f),PID(0.042f, 0.f, 0.f,0.f)),
+	Motor(M3508,POS,shooter, ID3, PID(1.8f, 0.f, 0.f,0.f),PID(0.042f, 0.f, 0.f,0.f))
+};
+Motor can2_motor[CAN2_MOTOR_NUM] = {
+	Motor(M6020,POS,pantile, ID6, PID(40.f, 0.0f, 1.5f,0.f),PID(0.8f, 0.005f, 15.0f,0.f)),
+	Motor(M6020,POS,pantile, ID7, PID(40.f, 0.0f, 1.5f,0.f),PID(0.8f, 0.005f, 15.0f,0.f)),
+	Motor(M6020,SPD,chassis, ID8, PID(10.f, 0.0f, 1.5f,0.f))
+};
+DMMOTOR DMmotor[1] = {
+	DMMOTOR(0x01, P_S, L_F),
+};
+
+
+CAN can1, can2;
+UART uart1, uart2, uart3, uart4, uart5, uart6;
+TIM  timer;
+IMU imu_pantile;
+DELAY delay;
+RC rc;
+POWER power;
+LED led1, led2, led3, led4;
+TASK task;
+CONTROL ctrl;
+Judgement judgement;
+PARAMETER para;
+
+
+int main(void)
+{
+	if (HAL_Init() != HAL_OK) FrameworkFail(6, __FILE__, __LINE__);
+	SystemClockConfig();
+	delay.Init(168);
+
+	can1.Init(CAN1);
+	can2.Init(CAN2);
+	timer.Init(BASE, TIM3, 1000).BaseInit();
+
+	imu_pantile.Init(&uart3, USART3, 115200, CH010);
+	rc.Init(&uart1, USART1, 100000);
+	power.Init(&uart5,UART5,9600);
+
+	para.Init();
+
+	ctrl.shooter_motor[0] = &can1_motor[0];
+	ctrl.shooter_motor[1] = &can1_motor[1];
+	ctrl.shooter_motor[2] = &can1_motor[2];
+	for (auto& motor : can1_motor) {
+		motor.output_enabled = false;
+		motor.maxspeed = 6000;
+		motor.maxcurrent = 10000;
+	}
+	DartServoInit(para.servo_initial_us);
+	ctrl.shooter.state_ms = HAL_GetTick();
+
+	task.Init();
+	for (;;)
+		;
+}
+
+
+
+
+

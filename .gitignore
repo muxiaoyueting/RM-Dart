@@ -1,0 +1,46 @@
+build/
+.vs/
+.visualgdb/
+VisualGDB/
+STM32F405/.visualgdb/
+STM32F405/VisualGDB/
+*.log
+
+# Personal IDE/debugger settings (keep these locally)
+*.user
+*.user.*
+*.suo
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+.vscode/settings.json
+.vscode/launch.json
+.vscode/c_cpp_properties.json
+.vscode/*.local.*
+.emberprobe/
+
+# Generated intermediate files
+obj/
+ipch/
+*.o
+*.obj
+*.dep
+*.gcc.rsp
+*.elf
+*.bin
+*.hex
+*.map
+compile_commands.json
+
+# Local diagnostic snapshots and historical repair notes
+/framework_before_hashes.json
+/CURRENT_DART_FIX_REPORT.md
+/FRAMEWORK_FIX_REPORT.md
+
+# Local credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
