@@ -28,6 +28,7 @@
 #include "Power_read.h"
 #include "framework_diag.h"
 #include "dart_servo.h"
+#include "stepper.h"
 
 Motor can1_motor[CAN1_MOTOR_NUM] = {
 	Motor(M3508,POS,shooter, ID1, PID(1.8f, 0.f, 0.f,0.f),PID(0.042f, 0.f, 0.f,0.f)),
@@ -56,6 +57,7 @@ TASK task;
 CONTROL ctrl;
 Judgement judgement;
 PARAMETER para;
+Stepper yaw_stepper(TIM_CHANNEL_1, { GPIOC, GPIO_PIN_6 }, { GPIOC, GPIO_PIN_7 });
 
 
 int main(void)
@@ -83,6 +85,7 @@ int main(void)
 		motor.maxcurrent = 10000;
 	}
 	DartServoInit(para.servo_initial_us);
+	yaw_stepper.Init();
 	ctrl.shooter.state_ms = HAL_GetTick();
 
 	task.Init();

@@ -64,6 +64,9 @@
     <ClInclude Include="dart_servo.h">
       <Filter>Header files\Inc\device</Filter>
     </ClInclude>
+    <ClInclude Include="stepper.h">
+      <Filter>Header files\Inc\device</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <None Include="stm32.props">
@@ -755,6 +758,9 @@
       <Filter>Source files\Src\device</Filter>
     </ClCompile>
     <ClCompile Include="dart_servo.cpp">
+      <Filter>Source files\Src\device</Filter>
+    </ClCompile>
+    <ClCompile Include="stepper.cpp">
       <Filter>Source files\Src\device</Filter>
     </ClCompile>
   </ItemGroup>

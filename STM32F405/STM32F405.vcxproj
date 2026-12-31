@@ -55,6 +55,7 @@
     <ClCompile Include="control.cpp" />
     <ClCompile Include="CRC.cpp" />
     <ClCompile Include="dart_servo.cpp" />
+    <ClCompile Include="stepper.cpp" />
     <ClCompile Include="gpio.cpp" />
     <ClCompile Include="HTmotor.cpp" />
     <ClCompile Include="imu.cpp" />
@@ -68,6 +69,7 @@
     <ClCompile Include="system_stm32f4xx.c" />
     <ClCompile Include="taskslist.cpp" />
     <ClInclude Include="dart_servo.h" />
+    <ClInclude Include="stepper.h" />
     <ClInclude Include="framework_diag.h" />
     <ClCompile Include="tim.cpp" />
     <ClCompile Include="usart.cpp" />
