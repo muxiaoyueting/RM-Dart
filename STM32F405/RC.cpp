@@ -2,6 +2,7 @@
 #include "RC.h"
 #include "control.h"
 #include "dart_servo.h"
+#include "stepper.h"
 #include <algorithm>
 
 void RC::Init(UART* huart, USART_TypeDef* Instance,
@@ -108,6 +109,11 @@ void RC::RC_Control()
         ctrl.shooter.fire_request = false;
     }
 
+    if (ctrl.mode != CONTROL::DART_CHANGE)
+    {
+        yaw_stepper.Stop();
+    }
+
     switch (ctrl.mode)
     {
     case CONTROL::FIRE:
@@ -159,6 +165,16 @@ void RC::RC_Control()
         else if (rc.ch[2] < -200)
         {
             DartServoWriteUs(2, down_us_A2);  // 摇杆向下：
+        }
+
+        // 右摇杆左右控制底座步进电机（USART6: PC6=PUL+, PC7=DIR+）
+        if (rc.ch[0] > 30 || rc.ch[0] < -30)
+        {
+            yaw_stepper.SetSpeed(static_cast<int32_t>(rc.ch[0] * 8000.0f / 660.0f));
+        }
+        else
+        {
+            yaw_stepper.Stop();
         }
 
         break;
